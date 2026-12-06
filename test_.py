@@ -1,5 +1,7 @@
 import unittest
 
+import requests
+
 import compare_to_top_wishlists
 import convert_ranking
 import download_hype
@@ -8,6 +10,15 @@ import download_steamdb
 import parse_steam
 import parse_steamdb
 import utils
+
+
+def skip_if_endpoint_unreachable(test_case, url):
+    try:
+        response = requests.get(url, timeout=5)
+        if not response.ok:
+            raise requests.RequestException(f'HTTP status: {response.status_code}')
+    except requests.RequestException:
+        test_case.skipTest(f'Endpoint unreachable: {url}')
 
 
 class TestConvertRankingMethods(unittest.TestCase):
@@ -122,6 +133,7 @@ class TestDownloadSteamDBMethods(unittest.TestCase):
         assert len(headers['user-agent']) > 0
 
     def test_download_steamdb(self):
+        skip_if_endpoint_unreachable(self, download_steamdb.get_steamdb_url())
         text_aggregate = download_steamdb.download_steamdb()
         assert len(text_aggregate) > 0
 
@@ -217,16 +229,19 @@ class TestDownloadHypeMethods(unittest.TestCase):
         assert params['followers'] == input_value
 
     def test_request_data(self):
+        skip_if_endpoint_unreachable(self, download_hype.get_steam_hype_url())
         result = download_hype.request_data()
         assert len(result) > 0
 
     def test_batch_request_data(self):
+        skip_if_endpoint_unreachable(self, download_hype.get_steam_hype_url())
         input_value = 100000
         params = download_hype.get_steam_hype_params(num_followers=input_value)
         results = download_hype.batch_request_data(params, save_results_to_disk=False)
         assert len(results) > 0
 
     def test_main(self):
+        skip_if_endpoint_unreachable(self, download_hype.get_steam_hype_url())
         input_value = 100000
         assert download_hype.main(num_followers=input_value, save_results_to_disk=False)
 
