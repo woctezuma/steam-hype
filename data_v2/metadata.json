@@ -1,0 +1,14 @@
+{
+  "snapshots": {
+    "steam": {
+      "file": "steam.txt",
+      "retrieved_at": "2020-11-23",
+      "source_url": "https://store.steampowered.com/search/?filter=popularwishlist&page=1"
+    },
+    "steamdb": {
+      "file": "steamdb.txt",
+      "retrieved_at": "2020-11-23",
+      "source_url": "https://steamdb.info/upcoming/?hype"
+    }
+  }
+}

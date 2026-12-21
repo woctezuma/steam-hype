@@ -42,10 +42,10 @@ def run_example():
     references = 'abcd'
 
     ranks = convert_ranking_to_vector_of_ranks(ranking, references)
-    print({k: v for (k, v) in zip(references, ranks)})
+    print({k: int(v) for (k, v) in zip(references, ranks)})
 
     scores = convert_ranking_to_vector_of_scores(ranking, references)
-    print({k: v for (k, v) in zip(references, scores)})
+    print({k: int(v) for (k, v) in zip(references, scores)})
 
     return True
 
