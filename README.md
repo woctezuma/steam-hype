@@ -6,85 +6,135 @@
 
 ![Illustration][wiki-illustration]
 
-This repository contains Python code to find upcoming Steam games with many followers.
+This repository contains Python code to find upcoming Steam games with many
+followers and compare their rankings with the most wishlisted games.
 
 ## Requirements
 
--   Install the latest version of [Python 3.X](https://www.python.org/downloads/).
--   Install the required packages:
+- Python 3.11 or newer.
+
+## Installation
+
+From the repository root:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install .
 ```
+
+For development, install the project and its test tools in editable mode:
+
+```bash
+python -m pip install -e '.[dev]'
+```
+
+The existing `requirements.txt` remains as a compatibility shim for the Colab
+notebook and installs the same project metadata.
+
+[![Open In Colab][colab-badge]][colab-notebook-steam-hype]
 
 ## Usage
 
-As of November 2020, SteamHype.com is down.
-Please refer to [this Colab notebook][colab-notebook-steam-hype] to rely on SteamDB.
-[![Open In Colab][colab-badge]][colab-notebook-steam-hype]
+The default command reads the checked-in Steam and SteamDB snapshots. It does
+not contact either website:
 
-Alternatively:
 ```bash
 python compare_to_top_wishlists.py
 ```
-or:
+
+The same analysis is available from Python:
+
 ```python
 import compare_to_top_wishlists
 
 compare_to_top_wishlists.main(version=2)
-``` 
----
-
-Previously, when SteamHype.com was up, usage was as follows.
-
-To download data:
-
-```bash
-python download_hype.py
 ```
 
-To print formatted output:
+### Refreshing snapshots
+
+Live refreshes are opt-in:
 
 ```bash
-python utils.py
+python compare_to_top_wishlists.py --refresh
 ```
 
-To compare top followed games to top wishlisted games:
+Or from Python:
 
 ```python
-import compare_to_top_wishlists
+compare_to_top_wishlists.main(version=2, refresh=True)
+```
 
+A refresh downloads every requested page and validates that each ranking is
+non-empty and duplicate-free before replacing its snapshot. Failed or invalid
+downloads leave the affected snapshot unchanged; the other snapshot may
+already have been refreshed. Successful refreshes update
+`data_v2/metadata.json` with the source URLs and UTC retrieval timestamps.
+
+Steam and SteamDB can change their markup or rate-limit requests. Use live
+refreshes with moderation; the default snapshot-based command is deterministic
+and does not use the network.
+
+### Legacy version 1
+
+Version 1 reproduces the historical SteamHype analysis using the files in
+`data/`:
+
+```python
 compare_to_top_wishlists.main(version=1)
-``` 
+```
 
-## Results
+SteamHype.com and its API are unavailable as of November 2020. Version 1 is
+retained for historical reproducibility, not for live data collection.
 
-Results are shown [on the Wiki][wiki-results].
+## Snapshots
 
-The [rank-order correlation][wikipedia-correlation] between the top followed games (depth=166) and the top wishlisted games is positive:
--   [Spearman rho][scipy-rho] coefficient ~ 0.28
--   [Kendall's tau][scipy-tau] coefficient ~ 0.19
--   [Weighted Kendall's tau][scipy-wtau] coefficient ~ 0.60
--   Average overlap ~ 61.7%
--   [Rank-biased overlap][github-rbo] ~ 62.3%
+The version 2 files in `data_v2/` were retrieved on November 23, 2020. See
+`data_v2/README.md` for their sources and refresh behavior, and
+`data_v2/metadata.json` for machine-readable provenance.
+
+## Historical results
+
+Results are shown [on the Wiki][wiki-results]. These metrics describe the
+checked-in historical snapshots, not current Steam rankings.
+
+The [rank-order correlation][wikipedia-correlation] between the top followed
+games (depth=166) and the top wishlisted games is positive:
+
+- [Spearman rho][scipy-rho] coefficient ~ 0.28
+- [Kendall's tau][scipy-tau] coefficient ~ 0.19
+- [Weighted Kendall's tau][scipy-wtau] coefficient ~ 0.60
+- Average overlap ~ 61.7%
+- [Rank-biased overlap][github-rbo] ~ 62.3%
 
 As of November 2020, using SteamDB's hype (depth=250), as SteamHype.com is down:
--   Spearman rho coefficient ~ 0.44
--   Kendall's tau coefficient ~ 0.33
--   Weighted Kendall's tau coefficient ~ 0.64
--   Average overlap ~ 66.5%
--   Rank-biased overlap ~ 68.0%
+
+- Spearman rho coefficient ~ 0.44
+- Kendall's tau coefficient ~ 0.33
+- Weighted Kendall's tau coefficient ~ 0.64
+- Average overlap ~ 66.5%
+- Rank-biased overlap ~ 68.0%
+
+## Development
+
+Run the hermetic test suite and critical lint checks with:
+
+```bash
+python -m pytest
+python -m flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+```
+
+The tests use local fixtures, mocked HTTP responses, and temporary directories;
+they do not contact Steam, SteamDB, or SteamHype.
 
 ## References
 
--   [A tweet by the game dev Lars Doucet][larsiusprime-tweet]
--   [A blog post by the indie consultant Simon Carless][gamediscoverability]
--   An official ranking of [the most wishlisted upcoming Steam games][steam-popularwishlist]
--   SteamDB:
-    - upcoming games [clustered by release date][steamdb-upcoming],
-    - upcoming games [sorted by descending number of followers][steamdb-hype], after [this tweet][thexpaw-tweet] in November 2020.
--   [Steam Hype API][steamhype-api], which is not my work, and which my script relies on. **Edit**: As of November 2020, the API is unavailable.
--   [Webber, William, et al. *A similarity measure for indefinite rankings*. ACM Trans. on Information Systems 2010.][rbo-paper]
+- [A tweet by the game dev Lars Doucet][larsiusprime-tweet]
+- [A blog post by the indie consultant Simon Carless][gamediscoverability]
+- [An official ranking of the most wishlisted upcoming Steam games][steam-popularwishlist]
+- SteamDB:
+  - upcoming games [clustered by release date][steamdb-upcoming],
+  - upcoming games [sorted by descending number of followers][steamdb-hype], after [this tweet][thexpaw-tweet] in November 2020.
+- [Steam Hype API][steamhype-api], which is not my work, and which the legacy script relies on. **Edit**: As of November 2020, the API is unavailable.
+- [Webber, William, et al. *A similarity measure for indefinite rankings*. ACM Trans. on Information Systems 2010.][rbo-paper]
 
 <!-- Definitions -->
 
